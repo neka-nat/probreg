@@ -228,7 +228,7 @@ class RigidCPD(CoherentPointDrift):
         if update_scale:
             sigma2 = (tr_xp1x - scale * tr_atr) / (n_p * dim)
         else:
-            sigma2 = (tr_xp1x + tr_yp1y - scale * tr_atr) / (n_p * dim)
+            sigma2 = (tr_xp1x + tr_yp1y - 2.0 * scale * tr_atr) / (n_p * dim)
         sigma2 = max(sigma2, np.finfo(np.float32).eps)
         q = (tr_xp1x - 2.0 * scale * tr_atr + (scale**2) * tr_yp1y) / (2.0 * sigma2)
         q += dim * n_p * 0.5 * np.log(sigma2)
