@@ -24,6 +24,8 @@ This package implements several algorithms using stochastic models and provides 
     * [FilterReg (CVPR2019)](https://arxiv.org/pdf/1811.10136.pdf)
 * Variational Bayesian inference
     * [Bayesian Coherent Point Drift (2020)](https://ieeexplore.ieee.org/stamp/stamp.jsp?arnumber=8985307)
+* Unsupervised clustering
+    * [ClusterReg (CVPR 2024)](https://arxiv.org/abs/2406.18817)
 * Distance minimization of two probabilistic distributions
     * [GMMReg (2011)](https://ieeexplore.ieee.org/document/5674050)
     * [Support Vector Registration (2015)](https://arxiv.org/pdf/1511.04240.pdf)
@@ -32,10 +34,10 @@ This package implements several algorithms using stochastic models and provides 
 
 ### Transformations
 
-| type | CPD | SVR, GMMReg | GMMTree | FilterReg | BCPD (experimental) |
-|------|-----|-------------|---------|-----------|---------------------|
-|Rigid | **Scale + 6D pose** | **6D pose** | **6D pose** | **6D pose** </br> (Point-to-point,</br> Point-to-plane,</br> FPFH-based)| - |
-|NonRigid | **Affine**, **MCT** | **TPS** | - | **Deformable Kinematic** </br> (experimental) | **Combined model** </br> (Rigid + Scale + NonRigid-term)
+| type | CPD | SVR, GMMReg | GMMTree | FilterReg | BCPD (experimental) | ClusterReg |
+|------|-----|-------------|---------|-----------|---------------------|------------|
+|Rigid | **Scale + 6D pose** | **6D pose** | **6D pose** | **6D pose** </br> (Point-to-point,</br> Point-to-plane,</br> FPFH-based)| - | - |
+|NonRigid | **Affine**, **MCT** | **TPS** | - | **Deformable Kinematic** </br> (experimental) | **Combined model** </br> (Rigid + Scale + NonRigid-term) | **Laplacian kernel** |
 
 ### CUDA support
 You need to install cupy.
@@ -98,6 +100,26 @@ target.paint_uniform_color([0, 1, 0])
 result.paint_uniform_color([0, 0, 1])
 o3.visualization.draw_geometries([source, target, result])
 ```
+
+### Non-rigid registration with ClusterReg
+
+ClusterReg accepts 2D or 3D NumPy arrays and Open3D point clouds. It normalizes
+each cloud internally and returns a transformation in the original target units.
+
+```py
+from probreg import clusterreg
+
+transform = clusterreg.registration_clusterreg(source, target)
+registered_points = transform.transform(source.points)  # For arrays, use transform.transform(source).
+```
+
+See the [2D fish example](examples/clusterreg_nonrigid2d.py). For large clouds,
+reduce `n_landmarks` to limit the size of the kernel system and `batch_size` to
+limit the memory used by fuzzy memberships.
+
+Based on [Mingyang Zhao et al., Correspondence-Free Non-Rigid Point Set Registration
+Using Unsupervised Clustering Analysis (CVPR 2024)](https://arxiv.org/abs/2406.18817).
+The authors' reference implementation is available at [zikai1/ClusterReg](https://github.com/zikai1/ClusterReg).
 
 ## Resources
 

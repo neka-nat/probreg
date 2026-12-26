@@ -9,6 +9,13 @@ callbacks
     :undoc-members:
     :show-inheritance:
 
+clusterreg
+----------
+
+.. automodule:: probreg.clusterreg
+    :members:
+    :show-inheritance:
+
 cost\_functions
 ---------------
 
